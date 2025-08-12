@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://java.sun.com/jsp/jstl/core">
+<f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+    <h:head>
+        <title>Sistema de HelpDesk - Técnicos</title>
+    </h:head>
+    <h:body>
+        <div class="card crud-demo">
+            <h:form id="form">
+                <p:growl id="messages" showDetail="true" />
+
+                <p:toolbar>
+                    <p:toolbarGroup>
+
+                        <p:commandButton value="Agregar Nuevo Técnico" icon="pi pi-plus"
+                                         actionListener="#{TecnicoBean.openNew}"
+                                         update=":dialogs:manage-tecnico-content" oncomplete="PF('manageTecnicoDialog').show()"
+                                         styleClass="ui-button-success" style="margin-right: .5rem">
+                            <p:resetInput target=":dialogs:manage-tecnico-content" />
+                        </p:commandButton>
+
+                        <p:commandButton value="Volver a la página Inicial" icon="pi pi-home"
+                                         action="index.xhtml?faces-redirect=true"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem" />
+
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-tecnicos" widgetVar="dtTecnicos" var="tecnico" value="#{TecnicoBean.tecnicos}"
+                             reflow="true" styleClass="tecnicos-table" rowKey="#{tecnico.id}"
+                             paginator="true" rows="10" paginatorPosition="bottom" selection="#{TecnicoBean.selectedTecnico}"
+                             selectionMode="single" >
+
+                    <f:facet name="header">
+                        <div class="tecnicos-table-header">
+                            <span style="font-weight: bold">Técnicos</span>
+                            <span class="filter-container ui-input-icon-left"> <i class="pi pi-search"></i>
+                                <p:inputText id="globalFilter" onkeyup="PrimeFaces.debounce(() => PF('dtTecnicos').filter())" placeholder="Buscar" />
+                            </span>
+                        </div>
+                    </f:facet>
+
+                    <p:ajax event="rowSelect" update=":dialogs:manage-tecnico-content" oncomplete="PF('manageTecnicoDialog').show()" />
+
+                    <p:column headerText="Nombre Completo" sortBy="#{tecnico.nombre}" filterBy="#{tecnico.nombre}" filterMatchMode="contains">
+                        <h:outputText value="#{tecnico.nombre}" />
+                    </p:column>
+
+                    <p:column headerText="Correo Electrónico" sortBy="#{tecnico.correo}" filterBy="#{tecnico.correo}" filterMatchMode="contains">
+                        <h:outputText value="#{tecnico.correo}" />
+                    </p:column>
+
+                    <p:column headerText="Teléfono" sortBy="#{tecnico.telefono}" filterBy="#{tecnico.telefono}" filterMatchMode="contains">
+                        <h:outputText value="#{tecnico.telefono}" />
+                    </p:column>
+
+                    <p:column headerText="Especialidad" sortBy="#{tecnico.especialidad}" filterBy="#{tecnico.especialidad}" filterMatchMode="contains">
+                        <h:outputText value="#{tecnico.especialidad}" />
+                    </p:column>
+
+                    <p:column exportable="false" ariaHeaderText="Acciones" style="width:120px">
+                        <p:commandButton icon="pi pi-pencil" update=":dialogs:manage-tecnico-content"
+                                         oncomplete="PF('manageTecnicoDialog').show()"
+                                         styleClass="edit-button rounded-button ui-button-success" process="@this">
+                            <f:setPropertyActionListener value="#{tecnico}" target="#{TecnicoBean.selectedTecnico}" />
+                            <p:resetInput target=":dialogs:manage-tecnico-content" />
+                        </p:commandButton>
+                        <p:commandButton class="ui-button-warning rounded-button" icon="pi pi-trash"
+                                         process="@this"
+                                         oncomplete="PF('deleteTecnicoDialog').show()">
+                            <f:setPropertyActionListener value="#{tecnico}" target="#{TecnicoBean.selectedTecnico}" />
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+
+            <h:form id="dialogs" style="width: 60%">
+
+                <p:dialog header="#{empty TecnicoBean.selectedTecnico.id ? 'Nuevo Técnico' : 'Editar Técnico'}" showEffect="fade" modal="true" widgetVar="manageTecnicoDialog"
+                          responsive="true" resizable="false" width="600">
+
+                    <p:outputPanel id="manage-tecnico-content" class="ui-fluid">
+                        <p:outputPanel rendered="#{not empty TecnicoBean.selectedTecnico}">
+                            <div class="field">
+                                <p:outputLabel for="nombre" value="Nombre Completo *" />
+                                <p:inputText id="nombre" value="#{TecnicoBean.selectedTecnico.nombre}" required="true" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="correo" value="Correo Electrónico *" />
+                                <p:inputText id="correo" value="#{TecnicoBean.selectedTecnico.correo}" required="true" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="telefono" value="Teléfono" />
+                                <p:inputText id="telefono" value="#{TecnicoBean.selectedTecnico.telefono}" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="especialidad" value="Especialidad *" />
+                                <p:selectOneMenu id="especialidad" value="#{TecnicoBean.selectedTecnico.especialidad}" required="true" style="width: 100%">
+                                    <f:selectItem itemLabel="Seleccione..." itemValue="" />
+                                    <f:selectItem itemLabel="Hardware" itemValue="Hardware" />
+                                    <f:selectItem itemLabel="Software" itemValue="Software" />
+                                    <f:selectItem itemLabel="Redes" itemValue="Redes" />
+                                </p:selectOneMenu>
+                            </div>
+                        </p:outputPanel>
+                    </p:outputPanel>
+
+                    <f:facet name="footer">
+                        <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{TecnicoBean.guardarTecnico}"
+                                         update="manage-tecnico-content :form:dt-tecnicos messages" process="manage-tecnico-content @this"
+                                         oncomplete="PF('manageTecnicoDialog').hide()" />
+                        <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageTecnicoDialog').hide()"
+                                         class="ui-button-secondary" type="button" />
+                    </f:facet>
+                </p:dialog>
+
+                <p:confirmDialog widgetVar="deleteTecnicoDialog" showEffect="fade" width="300"
+                                 message="¿Eliminar el técnico?" header="Confirmar" severity="warn">
+                    <p:commandButton value="Sí" icon="pi pi-check" actionListener="#{TecnicoBean.eliminarTecnico}"
+                                     process="@this" update=":form:dt-tecnicos"
+                                     oncomplete="PF('deleteTecnicoDialog').hide()" />
+                    <p:commandButton value="No" type="button" styleClass="ui-button-secondary" icon="pi pi-times"
+                                     onclick="PF('deleteTecnicoDialog').hide()" />
+                </p:confirmDialog>
+
+            </h:form>
+        </div>
+    </h:body>
+</f:view>
+</html>

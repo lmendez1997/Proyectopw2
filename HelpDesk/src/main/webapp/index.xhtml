@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://java.sun.com/jsp/jstl/core">
+<f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+    <h:head>
+        <title>Sistema de HelpDesk</title>
+    </h:head>
+    <h:body>
+        <div class="card crud-demo">
+            <h:form id="form">
+                <p:growl id="messages" showDetail="true" />
+
+                <p:toolbar>
+                    <p:toolbarGroup>
+
+                        <p:commandButton value="Crear Nuevo Ticket" icon="pi pi-plus"
+                                         actionListener="#{TicketsBean.openNew}"
+                                         update=":dialogs:manage-ticket-content" oncomplete="PF('manageTicketDialog').show()"
+                                         styleClass="ui-button-success" style="margin-right: .5rem">
+                            <p:resetInput target=":dialogs:manage-ticket-content" />
+                        </p:commandButton>
+
+                        <p:commandButton value="Seguimiento de Casos" icon="pi pi-search"
+                                         actionListener="#{SeguimientoBean.openNew}"
+                                         action="Seguimientos.xhtml?faces-redirect=true"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem" />
+
+                        <p:commandButton value="Base de Conocimientos" icon="pi pi-book"
+                                         update=":dialogs:manage-ticket-content"
+                                         oncomplete="PF('manageTicketDialog').show()"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem"
+                        />
+
+                        <p:commandButton value="Técnicos" icon="pi pi-users"
+                                         actionListener="#{TecnicoBean.openNew}"
+                                         action="Tecnicos.xhtml?faces-redirect=true"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem" />
+
+
+                        <p:commandButton value="Usuarios" icon="pi pi-user"
+                                         actionListener="#{TicketsBean.openNew}"
+                                         update=":dialogs:manage-ticket-content"
+                                         oncomplete="PF('manageTicketDialog').show()"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem"
+                        />
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-tickets" widgetVar="dtTickets" var="ticket" value="#{TicketsBean.tickets}"
+                             reflow="true" styleClass="tickets-table" rowKey="#{ticket.id}"
+                             paginator="true" rows="10" paginatorPosition="bottom">
+                    <f:facet name="header">
+                        <div class="tickets-table-header">
+                            <span style="font-weight: bold">Tickets</span>
+                            <span class="filter-container ui-input-icon-left"> <i class="pi pi-search"></i>
+                        <p:inputText id="globalFilter" onkeyup="PrimeFaces.debounce(() => PF('dtTickets').filter())" placeholder="Buscar" />
+                    </span>
+                        </div>
+                    </f:facet>
+
+                    <p:column headerText="Numero de Ticket" sortBy="#{ticket.id}">
+                        <h:outputText value="#{ticket.id}" />
+                    </p:column>
+                    <p:column headerText="Usuario" sortBy="#{ticket.usuario}" filterBy="#{ticket.usuario}" filterMatchMode="contains">
+                        <h:outputText value="#{ticket.usuario}" />
+                    </p:column>
+                    <p:column headerText="Técnico" sortBy="#{ticket.tecnico}" filterBy="#{ticket.tecnico}" filterMatchMode="contains">
+                        <h:outputText value="#{ticket.tecnico}" />
+                    </p:column>
+                    <p:column headerText="Título" sortBy="#{ticket.titulo}" filterBy="#{ticket.titulo}" filterMatchMode="contains">
+                        <h:outputText value="#{ticket.titulo}" />
+                    </p:column>
+                    <p:column headerText="Descripción" sortBy="#{ticket.descripcion}" filterBy="#{ticket.descripcion}" filterMatchMode="contains">
+                        <h:outputText value="#{ticket.descripcion}" />
+                    </p:column>
+                    <p:column headerText="Estado" sortBy="#{ticket.estado}" filterBy="#{ticket.estado}" filterMatchMode="exact">
+                        <p:tag value="#{ticket.estado}"
+                               severity="#{ticket.estado == 'Cerrado' ? 'success' : ticket.estado == 'En progreso' ? 'info' : 'warning'}" />
+                    </p:column>
+                    <p:column headerText="Fecha Creación" sortBy="#{ticket.fecha_creacion}">
+                        <h:outputText value="#{ticket.fecha_creacion}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Fecha Cierre" sortBy="#{ticket.fecha_cierre}">
+                        <h:outputText value="#{ticket.fecha_cierre}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </p:column>
+                    <p:column exportable="false" ariaHeaderText="Actions">
+                        <p:commandButton icon="pi pi-pencil" update=":dialogs:manage-ticket-content"
+                                         oncomplete="PF('manageTicketDialog').show()"
+                                         styleClass="edit-button rounded-button ui-button-success" process="@this">
+                            <f:setPropertyActionListener value="#{ticket}" target="#{TicketsBean.selectedTicket}" />
+                            <p:resetInput target=":dialogs:manage-ticket-content" />
+                        </p:commandButton>
+                        <p:commandButton class="ui-button-warning rounded-button" icon="pi pi-trash"
+                                         process="@this"
+                                         oncomplete="PF('deleteTicketDialog').show()">
+                            <f:setPropertyActionListener value="#{ticket}" target="#{TicketsBean.selectedTicket}" />
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+
+            <h:form id="dialogs" style="width: 60%">
+
+                <p:dialog header="#{empty TicketsBean.selectedTicket.id ? 'Nuevo Ticket' : 'Editar Ticket'}" showEffect="fade" modal="true" widgetVar="manageTicketDialog"
+                          responsive="true">
+                    <p:outputPanel id="manage-ticket-content" class="ui-fluid">
+                        <p:outputPanel rendered="#{not empty TicketsBean.selectedTicket}">
+                            <div class="field">
+                                <p:outputLabel for="titulo">Título</p:outputLabel>
+                                <p:inputText id="titulo" value="#{TicketsBean.selectedTicket.titulo}" required="true" />
+                            </div>
+                            <div class="field">
+                                <p:outputLabel for="descripcion">Descripción</p:outputLabel>
+                                <p:inputTextarea id="descripcion" value="#{TicketsBean.selectedTicket.descripcion}" required="true" />
+                            </div>
+                            <div class="formgrid grid">
+                                <div class="field col">
+                                    <p:outputLabel for="usuario">Usuario</p:outputLabel>
+                                    <p:inputText id="usuario" value="#{TicketsBean.selectedTicket.usuario}" required="true" />
+                                </div>
+                                <div class="field col">
+                                    <p:outputLabel for="tecnico">Técnico</p:outputLabel>
+                                    <p:inputText id="tecnico" value="#{TicketsBean.selectedTicket.tecnico}" />
+                                </div>
+                            </div>
+                            <div class="formgrid grid">
+                                <div class="field col">
+                                    <p:outputLabel for="fecha_creacion">Fecha Creación</p:outputLabel>
+                                    <p:calendar id="fecha_creacion" value="#{TicketsBean.selectedTicket.fecha_creacion}"
+                                                pattern="dd/MM/yyyy HH:mm" timeOnly="false" showTime="true"
+                                                disabled="#{TicketsBean.selectedTicket.estado eq 'Cerrado'}"
+                                                readonly="true"/>
+                                </div>
+                                <div class="field col">
+                                    <p:outputLabel for="fecha_cierre">Fecha Cierre</p:outputLabel>
+                                    <p:calendar id="fecha_cierre" value="#{TicketsBean.selectedTicket.fecha_cierre}"
+                                                pattern="dd/MM/yyyy HH:mm" timeOnly="false" showTime="true"
+                                                disabled="#{TicketsBean.selectedTicket.estado eq 'Cerrado'}"
+                                                readonly="#{TicketsBean.selectedTicket.estado ne 'Cierre'}"/>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <p:outputLabel for="estado">Estado</p:outputLabel>
+                                <p:selectOneMenu id="estado" value="#{TicketsBean.selectedTicket.estado}" required="true"
+                                                 disabled="#{TicketsBean.selectedTicket.estado ne 'En progreso'}">
+
+                                    <c:if test="#{TicketsBean.selectedTicket.estado ne 'En progreso'}">
+                                        <f:selectItem itemLabel="Abierto" itemValue="Abierto"/>
+                                    </c:if>
+                                    <f:selectItem itemLabel="En progreso" itemValue="En progreso" />
+                                    <f:selectItem itemLabel="Cerrado" itemValue="Cerrado"/>
+
+                                </p:selectOneMenu>
+                            </div>
+                        </p:outputPanel>
+                    </p:outputPanel>
+
+                    <f:facet name="footer">
+                        <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{TicketsBean.guardarTicket}"
+                                         update="manage-ticket-content :form:dt-tickets" process="manage-ticket-content @this"
+                                         oncomplete="PF('manageTicketDialog').hide()" />
+                        <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageTicketDialog').hide()"
+                                         class="ui-button-secondary" type="button" />
+                    </f:facet>
+                </p:dialog>
+
+                <p:confirmDialog widgetVar="deleteTicketDialog" showEffect="fade" width="300"
+                                 message="¿Eliminar el ticket?" header="Confirmar" severity="warn">
+                    <p:commandButton value="Si" icon="pi pi-check" actionListener="#{TicketsBean.eliminarTicket}"
+                                     process="@this" update=":form:dt-tickets"
+                                     oncomplete="PF('deleteTicketDialog').hide()" />
+                    <p:commandButton value="No" type="button" styleClass="ui-button-secondary" icon="pi pi-times"
+                                     onclick="PF('deleteTicketDialog').hide()" />
+                </p:confirmDialog>
+
+            </h:form>
+        </div>
+    </h:body>
+</f:view>
+</html>

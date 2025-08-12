@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://java.sun.com/jsp/jstl/core">
+<f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+    <h:head>
+        <title>Sistema de HelpDesk - Seguimientos</title>
+    </h:head>
+    <h:body>
+        <div class="card crud-demo">
+            <h:form id="form">
+                <p:growl id="messages" showDetail="true" />
+
+                <p:toolbar>
+                    <p:toolbarGroup>
+
+                        <p:commandButton value="Volver a la página Inicial" icon="pi pi-home"
+                                         action="index.xhtml?faces-redirect=true"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem" />
+
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-seguimientos" widgetVar="dtSeguimientos" var="seguimiento" value="#{SeguimientoBean.seguimientos}"
+                             reflow="true" styleClass="seguimientos-table" rowKey="#{seguimiento.id}"
+                             paginator="true" rows="10" paginatorPosition="bottom" selection="#{SeguimientoBean.selectedSeguimiento}"
+                             selectionMode="single" >
+
+                    <f:facet name="header">
+                        <div class="seguimientos-table-header">
+                            <span style="font-weight: bold">Seguimientos</span>
+                            <span class="filter-container ui-input-icon-left"> <i class="pi pi-search"></i>
+                                <p:inputText id="globalFilter" onkeyup="PrimeFaces.debounce(() => PF('dtSeguimientos').filter())" placeholder="Buscar" />
+                            </span>
+                        </div>
+                    </f:facet>
+
+                    <p:ajax event="rowSelect" update=":dialogs:manage-seguimiento-content"
+                            oncomplete="PF('manageSeguimientoDialog').show()"/>
+
+                    <p:column headerText="ID Ticket" sortBy="#{seguimiento.idTicket}" filterBy="#{seguimiento.idTicket}" filterMatchMode="contains">
+                        <h:outputText value="#{seguimiento.idTicket}" />
+                    </p:column>
+
+                    <p:column headerText="Fecha" sortBy="#{seguimiento.fecha}" filterBy="#{seguimiento.fecha}" filterMatchMode="contains">
+                        <h:outputText value="#{seguimiento.fecha}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Comentario" sortBy="#{seguimiento.comentario}" filterBy="#{seguimiento.comentario}" filterMatchMode="contains">
+                        <h:outputText value="#{seguimiento.comentario}" />
+                    </p:column>
+
+                    <p:column headerText="Autor" sortBy="#{seguimiento.autor}" filterBy="#{seguimiento.autor}" filterMatchMode="contains">
+                        <h:outputText value="#{seguimiento.autor}" />
+                    </p:column>
+
+                    <p:column headerText="Estado" sortBy="#{seguimiento.estado}" filterBy="#{seguimiento.estado}" filterMatchMode="contains">
+                        <h:outputText value="#{seguimiento.estado}" />
+                    </p:column>
+
+                    <p:column exportable="false" ariaHeaderText="Acciones" style="width:120px">
+                        <p:commandButton icon="pi pi-pencil" update=":dialogs:manage-seguimiento-content"
+                                         oncomplete="PF('manageSeguimientoDialog').show()"
+                                         styleClass="edit-button rounded-button ui-button-success" process="@this">
+                            <f:setPropertyActionListener value="#{seguimiento}" target="#{SeguimientoBean.selectedSeguimiento}" />
+                            <p:resetInput target=":dialogs:manage-seguimiento-content" />
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+
+            <h:form id="dialogs" style="width: 60%">
+
+                <p:dialog header="#{empty SeguimientoBean.selectedSeguimiento.id ? 'Nuevo Seguimiento' : 'Editar Seguimiento'}"
+                          showEffect="fade" modal="true" widgetVar="manageSeguimientoDialog"
+                          responsive="true" resizable="false" width="600">
+
+                    <p:outputPanel id="manage-seguimiento-content" class="ui-fluid">
+                        <p:outputPanel rendered="#{not empty SeguimientoBean.selectedSeguimiento}">
+
+                            <div class="field">
+                                <p:outputLabel for="idTicket" value="ID Ticket *" />
+                                <p:inputText id="idTicket" value="#{SeguimientoBean.selectedSeguimiento.idTicket}" required="true"
+                                             readonly="true" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="fecha" value="Fecha" />
+                                <p:calendar id="fecha" value="#{SeguimientoBean.selectedSeguimiento.fecha}" pattern="dd/MM/yyyy HH:mm:ss" required="true" showTime="true"
+                                            readonly="true" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="comentario" value="Comentario*" />
+                                <p:inputTextarea id="comentario" value="#{SeguimientoBean.selectedSeguimiento.comentario}" rows="4" required="true" autoResize="true"/>
+                            </div>
+
+                            <div class="field">
+                                <p:column headerText="Autor" sortBy="#{seguimiento.autor}" filterBy="#{seguimiento.autor}" filterMatchMode="contains">
+                                    <h:outputText value="#{seguimiento.autor}"
+                                                  readonly="true"/>
+                                </p:column>
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="estado" value="Estado" />
+                                <p:selectOneMenu id="estado" value="#{SeguimientoBean.selectedSeguimiento.estado}" required="true" style="width: 100%">
+                                    <f:selectItem itemLabel="En Progreso" itemValue="En Progreso" />
+                                    <f:selectItem itemLabel="Cerrado" itemValue="Cerrado" />
+                                </p:selectOneMenu>
+                            </div>
+
+                        </p:outputPanel>
+                    </p:outputPanel>
+
+                    <f:facet name="footer">
+                        <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{SeguimientoBean.guardarSeguimiento}"
+                                         update="manage-seguimiento-content :form:dt-seguimientos messages" process="manage-seguimiento-content @this"
+                                         oncomplete="PF('manageSeguimientoDialog').hide()" />
+                        <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageSeguimientoDialog').hide()"
+                                         class="ui-button-secondary" type="button" />
+                    </f:facet>
+                </p:dialog>
+            </h:form>
+        </div>
+    </h:body>
+</f:view>
+</html>
